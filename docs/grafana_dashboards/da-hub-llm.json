@@ -1,0 +1,1144 @@
+{
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "FinOps 成本下钻",
+      "type": "link",
+      "url": "/d/da-hub-finops/dahub-finops"
+    }
+  ],
+  "panels": [
+    {
+      "description": "",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "RED 请求面（Rate / Errors / Duration）",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_requests_total{instance=~\"$instance\"}[5m]))",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "LLM QPS",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(da_hub_http_requests_total{group=\"gateway\",status_class=\"5xx\",instance=~\"$instance\"}[5m])) / clamp_min(sum(rate(da_hub_http_requests_total{group=\"gateway\",instance=~\"$instance\"}[5m])), 0.001)",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "网关 5xx 占比（HTTP 代理口径）",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "histogram_quantile(0.95, sum(rate(ai_llm_ttft_seconds_bucket{instance=~\"$instance\"}[5m])) by (le))",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "TTFT P95",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "id": 5,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "histogram_quantile(0.95, sum(rate(ai_llm_tpot_seconds_bucket{instance=~\"$instance\"}[5m])) by (le))",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "TPOT P95",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "id": 6,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_model_mismatch_total{instance=~\"$instance\"}[5m]))",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "模型指纹不一致速率",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "id": 7,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_fallback_total{instance=~\"$instance\"}[5m]))",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "Fallback 速率",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "reqps"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "topk(10, sum(rate(ai_llm_requests_total{model=~\"$model\",instance=~\"$instance\"}[$__rate_interval])) by (model))",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "QPS（按模型 Top10）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "reqps"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_requests_total{channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (channel)",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "QPS（按渠道）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "decimals": 2,
+          "unit": "reqps"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_fallback_total{instance=~\"$instance\"}[$__rate_interval])) by (reason)",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "Fallback（按原因堆叠）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "reqps"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_model_mismatch_total{model=~\"$model\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (model, channel)",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "模型指纹不一致（按模型×渠道）",
+      "type": "timeseries"
+    },
+    {
+      "description": "",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 12,
+      "options": {
+        "content": "`ai_llm_requests_total` 定义于 app/metrics.py，标签为 model/consumer/project/channel/status（E26 起 status=success/error，低基数白名单保护）；本盘查询按 model/channel 聚合、跨 status 汇总仍成立，语义错误率仍用网关 HTTP 5xx 代理口径（未改接 LLM status 维度），不伪造 LLM 状态码。W3C TraceId 从 X-Trace-Id 响应头取回后可在结构化日志中检索。",
+        "mode": "markdown"
+      },
+      "title": "错误率口径说明",
+      "type": "text"
+    },
+    {
+      "description": "",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 13,
+      "title": "Token / MCP 体验面",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "decimals": 2,
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 0,
+        "y": 17
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_tokens_total{instance=~\"$instance\"}[$__rate_interval])) by (type)",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "Token 速率（五类，堆叠）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 6,
+        "y": 17
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_tokens_total{type=\"cache_read\",instance=~\"$instance\"}[$__rate_interval])) / clamp_min(sum(rate(ai_llm_tokens_total{type=\"prompt\",instance=~\"$instance\"}[$__rate_interval])) + sum(rate(ai_llm_tokens_total{type=\"cache_read\",instance=~\"$instance\"}[$__rate_interval])), 0.001)",
+          "legendFormat": "c",
+          "refId": "A"
+        }
+      ],
+      "title": "缓存命中率",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "reqps"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 12,
+        "y": 17
+      },
+      "id": 16,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_mcp_tool_calls_total{instance=~\"$instance\"}[$__rate_interval])) by (status)",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "MCP 工具调用（按状态）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "s"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 18,
+        "y": 17
+      },
+      "id": 17,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "topk(10, histogram_quantile(0.95, sum(rate(ai_llm_ttft_seconds_bucket{model=~\"$model\",instance=~\"$instance\"}[$__rate_interval])) by (le, model)))",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "TTFT P95（按模型 Top10）",
+      "type": "timeseries"
+    },
+    {
+      "description": "",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "id": 18,
+      "title": "影子流量 / 灰度决策（T-P11-05）",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "reqps"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 0,
+        "y": 25
+      },
+      "id": 19,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_release_decisions_total{stage=~\"$stage\",instance=~\"$instance\"}[$__rate_interval])) by (stage, mode)",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "发布决策（按 stage×mode）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 6,
+        "y": 25
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_release_decisions_total{mode=\"shadow_observed\",instance=~\"$instance\"}[$__rate_interval])) / clamp_min(sum(rate(ai_llm_requests_total{instance=~\"$instance\"}[$__rate_interval])), 0.001)",
+          "legendFormat": "s",
+          "refId": "A"
+        }
+      ],
+      "title": "影子命中占比（不是镜像调用量）",
+      "type": "timeseries"
+    },
+    {
+      "description": "",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 25
+      },
+      "id": 21,
+      "options": {
+        "content": "计数来自 `ai_llm_release_decisions_total{model,stage,mode}`，记录的是**路由决策**，不是上游影子调用数。影子阶段只做确定性抽样与哈希链审计，候选与响应零改变、未发起真实镜像请求；A/B 与正式阶段只把同公开模型下已注册 Ability 的候选渠道提前。默认关闭；配置异常/kill switch 一律回基线。本大盘不表示生产真实流量已切换。",
+        "mode": "markdown"
+      },
+      "title": "灰度口径与诚实边界",
+      "type": "text"
+    },
+    {
+      "description": "",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "id": 22,
+      "title": "明细下钻",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "模板变量逐级收窄；topk 防止基数失控",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 33
+      },
+      "id": 23,
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "topk(50, sum(ai_llm_requests_total{model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}) by (model, consumer, project, channel))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "请求明细（模型×消费者×项目×渠道）",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 33
+      },
+      "id": 24,
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "topk(50, sum(ai_llm_tokens_total{model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}) by (model, consumer, type))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "Token 明细（模型×消费者×类型）",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "da-hub",
+    "llm",
+    "t-p9-03"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "实例",
+        "multi": true,
+        "name": "instance",
+        "query": "label_values(da_hub_build_info, instance)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "模型",
+        "multi": true,
+        "name": "model",
+        "query": "label_values(ai_llm_requests_total, model)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "消费者",
+        "multi": true,
+        "name": "consumer",
+        "query": "label_values(ai_llm_requests_total, consumer)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "项目",
+        "multi": true,
+        "name": "project",
+        "query": "label_values(ai_llm_requests_total, project)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "渠道",
+        "multi": true,
+        "name": "channel",
+        "query": "label_values(ai_llm_requests_total, channel)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "发布阶段",
+        "multi": true,
+        "name": "stage",
+        "query": "label_values(ai_llm_release_decisions_total, stage)",
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "title": "DA-Hub LLM 监控大盘",
+  "uid": "da-hub-llm"
+}
