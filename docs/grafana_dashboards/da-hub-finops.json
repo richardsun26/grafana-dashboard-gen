@@ -1,0 +1,912 @@
+{
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "description": "",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 25,
+      "title": "成本总览（静态近似，非账单实付）",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "currencyCNY"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "id": 26,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "(\n  sum(rate(ai_llm_tokens_total{type=\"prompt\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_input_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"completion\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"reasoning\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_write\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_cache_write_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_cache_read_per_1m}\n) / 1000000 * 3600",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "估算成本速率（元/小时）",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "currencyCNY"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "id": 27,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum_over_time(((\n  sum(rate(ai_llm_tokens_total{type=\"prompt\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[5m])) * ${price_input_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"completion\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[5m])) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"reasoning\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[5m])) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_write\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[5m])) * ${price_cache_write_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[5m])) * ${price_cache_read_per_1m}\n) / 1000000 * 3600)[$__range:1m])",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "时间范围累计估算（元）",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "currencyCNY"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "id": 28,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * (${price_input_per_1m} - ${price_cache_read_per_1m}) / 1000000 * 3600",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "估算缓存节省（元/小时）",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "currencyCNY"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "id": 29,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "((   sum(rate(ai_llm_tokens_total{type=\"prompt\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_input_per_1m}   + sum(rate(ai_llm_tokens_total{type=\"completion\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_output_per_1m}   + sum(rate(ai_llm_tokens_total{type=\"reasoning\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_output_per_1m}   + sum(rate(ai_llm_tokens_total{type=\"cache_write\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_cache_write_per_1m}   + sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) * ${price_cache_read_per_1m} ) / 1000000 * 3600) / clamp_min(sum(rate(ai_llm_requests_total{instance=~\"$instance\"}[$__rate_interval])) * 3600 / 1000, 0.001)",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "每 1k 请求估算成本（元）",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "来自 app/metrics.py add_cost()，美元；与左侧 CNY 估算不可直接相减",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "id": 30,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(increase(da_hub_cost_usd_total[$__rate_interval]))",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "已结算成本（USD，账本口径）",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "id": 31,
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_tokens_total{instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "Token 总速率",
+      "type": "stat"
+    },
+    {
+      "description": "",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 32,
+      "options": {
+        "content": "- 估算成本 = Σ(五类 token 速率 × 对应单价变量) / 1e6 × 3600，reasoning 计入 output 价；与 app/pricing.py 分类一致。\n- 单价是跨模型**静态近似默认值**，未接真实账单适配器；真实成本归因以账单批次/对账为准，本盘不声称实时或实付。\n- `da_hub_cost_usd_total` 是已结算美元金额，与 CNY 估算不同口径、不同币种，只并列观察不相减。\n- cache 节省只有在渠道确实按缓存读价结算时才成立。",
+        "mode": "markdown"
+      },
+      "title": "成本归因口径（诚实边界）",
+      "type": "text"
+    },
+    {
+      "description": "",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "id": 33,
+      "title": "按模型 / 消费者 / 项目 / 渠道下钻",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "currencyCNY"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 0,
+        "y": 11
+      },
+      "id": 34,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "(\n  sum(rate(ai_llm_tokens_total{type=\"prompt\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (model) * ${price_input_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"completion\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (model) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"reasoning\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (model) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_write\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (model) * ${price_cache_write_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (model) * ${price_cache_read_per_1m}\n) / 1000000 * 3600",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "估算成本速率（按模型）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "currencyCNY"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 6,
+        "y": 11
+      },
+      "id": 35,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "topk(10, (\n  sum(rate(ai_llm_tokens_total{type=\"prompt\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (consumer) * ${price_input_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"completion\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (consumer) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"reasoning\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (consumer) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_write\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (consumer) * ${price_cache_write_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (consumer) * ${price_cache_read_per_1m}\n) / 1000000 * 3600)",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "估算成本速率（按消费者 Top10）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "currencyCNY"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 12,
+        "y": 11
+      },
+      "id": 36,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "(\n  sum(rate(ai_llm_tokens_total{type=\"prompt\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (project) * ${price_input_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"completion\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (project) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"reasoning\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (project) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_write\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (project) * ${price_cache_write_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (project) * ${price_cache_read_per_1m}\n) / 1000000 * 3600",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "估算成本速率（按项目）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "currencyCNY"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 18,
+        "y": 11
+      },
+      "id": 37,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "(\n  sum(rate(ai_llm_tokens_total{type=\"prompt\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (channel) * ${price_input_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"completion\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (channel) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"reasoning\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (channel) * ${price_output_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_write\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (channel) * ${price_cache_write_per_1m}\n  + sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (channel) * ${price_cache_read_per_1m}\n) / 1000000 * 3600",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "估算成本速率（按渠道）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "id": 38,
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "topk(50, sum(ai_llm_tokens_total{model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}) by (model, consumer, project, channel, type))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "Token 明细（模型×消费者×项目×渠道×类型）",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "id": 39,
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "topk(50, sum(ai_llm_requests_total{model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}) by (model, consumer, project, channel))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "{{ 0 }}",
+          "refId": "A"
+        }
+      ],
+      "title": "请求明细（模型×消费者×项目×渠道）",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 3,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          },
+          "decimals": 2,
+          "unit": "currencyCNY"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 0,
+        "y": 26
+      },
+      "id": 40,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_tokens_total{type=\"cache_read\",model=~\"$model\",instance=~\"$instance\"}[$__rate_interval])) by (model) * (${price_input_per_1m} - ${price_cache_read_per_1m}) / 1000000 * 3600",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "缓存节省（元/小时，按模型）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "da-hub-prom"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "decimals": 2,
+          "unit": "short"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 12,
+        "y": 26
+      },
+      "id": 41,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "da-hub-prom"
+          },
+          "expr": "sum(rate(ai_llm_tokens_total{model=~\"$model\",consumer=~\"$consumer\",project=~\"$project\",channel=~\"$channel\",instance=~\"$instance\"}[$__rate_interval])) by (type)",
+          "legendFormat": "{",
+          "refId": "A"
+        }
+      ],
+      "title": "token 构成（按类型）",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "da-hub",
+    "finops",
+    "t-p9-03"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "实例",
+        "multi": true,
+        "name": "instance",
+        "query": "label_values(da_hub_build_info, instance)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "模型",
+        "multi": true,
+        "name": "model",
+        "query": "label_values(ai_llm_tokens_total, model)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "消费者",
+        "multi": true,
+        "name": "consumer",
+        "query": "label_values(ai_llm_tokens_total, consumer)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "项目",
+        "multi": true,
+        "name": "project",
+        "query": "label_values(ai_llm_tokens_total, project)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "da-hub-prom"
+        },
+        "includeAll": true,
+        "label": "渠道",
+        "multi": true,
+        "name": "channel",
+        "query": "label_values(ai_llm_tokens_total, channel)",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "10",
+          "value": "10"
+        },
+        "description": "静态近似默认值，需按真实渠道价人工修正",
+        "label": "输入单价（元/1M）",
+        "name": "price_input_per_1m",
+        "query": "10",
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "text": "30",
+          "value": "30"
+        },
+        "description": "completion 与 reasoning 同价口径",
+        "label": "输出单价（元/1M）",
+        "name": "price_output_per_1m",
+        "query": "30",
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "text": "12.5",
+          "value": "12.5"
+        },
+        "description": "静态近似默认值",
+        "label": "缓存写单价（元/1M）",
+        "name": "price_cache_write_per_1m",
+        "query": "12.5",
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "text": "1",
+          "value": "1"
+        },
+        "description": "仅当渠道确实按读价结算时节省成立",
+        "label": "缓存读单价（元/1M）",
+        "name": "price_cache_read_per_1m",
+        "query": "1",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "title": "DA-Hub FinOps 成本看板",
+  "uid": "da-hub-finops"
+}
